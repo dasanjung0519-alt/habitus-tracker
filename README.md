@@ -13,7 +13,7 @@ A minimal, local-first habit tracker for building sustainable daily routines. Ha
 
 ## Getting started
 
-No npm installation, build step, or external service is needed. Serve the `dist` directory with any static HTTP server:
+No npm installation, build step, or external service is needed. Serve the repository root with any static HTTP server:
 
 ```sh
 python3 -m http.server 8000
@@ -54,3 +54,4 @@ MIT. See [LICENSE](LICENSE).
 ## Status
 
 Initial MVP. Planned capabilities (cloud synchronization, accounts, AI-assisted planning, and premium services) are not implemented. The core can remain open under MIT while optional hosted services may be explored separately. This is a proposal, not a commitment to pricing or release dates.
+
