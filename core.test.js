@@ -1,0 +1,9 @@
+const test=require('node:test'),assert=require('node:assert/strict'),H=require('./core');
+const habit=(id,created='2026-12-16',archived=null)=>({id,name:'Read',category:'Growth',note:'',created,archived});
+test('local date arithmetic across months',()=>{assert.equal(H.shift('2026-12-31',1),'2027-01-01');assert.equal(H.shift('2024-03-01',-1),'2024-02-29')});
+test('empty days have zero completion',()=>assert.deepEqual(H.daily(H.blank(),'2026-12-19'),{habits:[],done:0,total:0,pct:0}));
+test('toggle is reversible and date scoped',()=>{let s=H.blank();s.habits=[habit('a'),habit('b')];H.toggle(s,'2026-12-19','a');assert.equal(H.daily(s,'2026-12-19').pct,50);assert.equal(H.daily(s,'2026-12-18').done,0);H.toggle(s,'2026-12-19','a');assert.equal(H.daily(s,'2026-12-19').done,0)});
+test('creation and ending bound scheduled days',()=>{let s=H.blank();s.habits=[habit('a','2026-12-16','2026-12-18')];H.toggle(s,'2026-12-17','a');H.toggle(s,'2026-12-18','a');assert.equal(H.daily(s,'2026-12-15').total,0);assert.equal(H.daily(s,'2026-12-17').done,1);assert.equal(H.daily(s,'2026-12-18').total,0);assert.equal(s.logs['2026-12-18'],undefined)});
+test('weekly range and incomplete-today streak',()=>{let s=H.blank();s.habits=[habit('a')];H.toggle(s,'2026-12-17','a');H.toggle(s,'2026-12-18','a');assert.equal(H.streak(s,'2026-12-19'),2);H.toggle(s,'2026-12-19','a');assert.equal(H.streak(s,'2026-12-19'),3);assert.equal(H.week(s,'2026-12-19')[0].key,'2026-12-13')});
+test('valid backup round trips',()=>{let s=H.blank();s.habits=[habit('a')];H.toggle(s,'2026-12-19','a');assert.deepEqual(H.validate(JSON.parse(JSON.stringify(s))),s)});
+test('invalid backups rejected',()=>{assert.throws(()=>H.validate({version:2}));let s=H.blank();s.habits=[habit('a'),habit('a')];assert.throws(()=>H.validate(s));s.habits=[habit('a')];s.logs={'2026-02-31':['a']};assert.throws(()=>H.validate(s));s.logs={'2026-12-19':['unknown']};assert.throws(()=>H.validate(s))});
